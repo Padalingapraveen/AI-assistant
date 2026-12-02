@@ -65,10 +65,17 @@ class TestRouter(unittest.TestCase):
         self.assertIn("date", response.message)
         self.assertIn("time", response.message)
 
-    def test_pending_feature(self):
+    def test_perceptron_feature_available(self):
+
+        session = Session(
+            user_name="Alex"
+        )
+
+        result = detect_intent("perceptron")
+
         response = route_command(
-            detect_intent("perceptron"),
-            self.session,
+            result,
+            session,
         )
 
         self.assertEqual(
@@ -76,12 +83,12 @@ class TestRouter(unittest.TestCase):
             "perceptron",
         )
 
-        self.assertFalse(response.success)
+        self.assertTrue(response.success)
 
         self.assertEqual(
             response.metadata["status"],
-            "not_implemented",
-        ) 
+            "awaiting_inputs",
+        )
     def test_response_metadata(self):
         response = route_command(
             detect_intent("hello"),

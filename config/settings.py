@@ -1,7 +1,7 @@
 """Central configuration for NEXORA AI."""
 
 APP_NAME = "NEXORA AI"
-APP_VERSION = "0.7.0"
+APP_VERSION = "0.8.0"
 
 APP_DESCRIPTION = (
     "Explainable, Rule-Based Offline Virtual Assistant"
@@ -168,3 +168,21 @@ MAX_ACTIVITY_RATING = 10
 LOW_ENERGY_THRESHOLD = 4
 
 HIGH_WORKLOAD_THRESHOLD = 7
+
+# Deep Learning Laboratory settings
+
+SUPPORTED_ACTIVATIONS = (
+    "step",
+    "sigmoid",
+    "relu",
+)
+
+DEFAULT_ACTIVATION = "step"
+
+MIN_NEURON_INPUTS = 2
+
+MAX_NEURON_INPUTS = 3
+
+MAX_NEURAL_INPUT_VALUE = 1000
+
+NEURAL_OUTPUT_PRECISION = 6

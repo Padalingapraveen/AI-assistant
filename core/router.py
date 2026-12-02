@@ -6,7 +6,20 @@ from core.intent_engine import IntentResult, detect_intent
 import re
 
 from datetime import datetime
+from config.settings import (
+    SUPPORTED_ACTIVATIONS,
+    DEFAULT_ACTIVATION,
+)
 
+from features.perceptron import (
+    perceptron_demo,
+    format_neural_number,
+)
+
+from features.neural_network import (
+    evaluate_logic_gate,
+    forward_xor,
+)
 from features.greetings import (
     build_greeting,
     build_farewell,
@@ -181,13 +194,24 @@ def handle_help(
         "  learn machine learning\n"
         "  learn explainable ai\n\n"
 
+        "DEEP LEARNING LABORATORY\n"
+        "  perceptron - Neuron demonstration\n"
+        "  perceptron 2 1 3\n"
+        "  neuron step 2 1 3\n"
+        "  neuron sigmoid 2 1 3\n"
+        "  neuron relu -2 1 3\n"
+        "  logic gates - Logic gate laboratory\n"
+        "  logic and 1 0\n"
+        "  logic not 1\n"
+        "  logic xor 1 0\n"
+        "  network 1 0 - Multilayer network\n\n"
+
         "SYSTEM\n"
         "  explain     - Explain previous decision\n"
         "  help        - Display this menu\n"
         "  exit        - Close the assistant\n\n"
 
-        "Features under development:\n"
-        "  perceptron"
+       
     )
 
     return Response(
@@ -987,6 +1011,319 @@ def handle_ai_learning(
         ),
     )
 
+
+def handle_perceptron(
+    result: IntentResult,
+    session: Session,
+) -> Response:
+    """Execute an educational artificial neuron."""
+
+    command = result.normalized_input
+
+    match = re.fullmatch(
+        r"(?:perceptron|neuron)\s+(.+)",
+        command,
+    )
+
+    if match is None:
+
+        return Response(
+            message=(
+                "DEEP LEARNING LABORATORY\n"
+                "Enter two or three numerical inputs.\n\n"
+                "Examples:\n"
+                "  perceptron 2 1 3\n"
+                "  neuron step 2 1 3\n"
+                "  neuron sigmoid 2 1 3\n"
+                "  neuron relu -2 1 3"
+            ),
+
+            intent="perceptron",
+
+            metadata={
+                "status": "awaiting_inputs",
+            },
+        )
+
+    arguments = match.group(1).split()
+
+    activation = DEFAULT_ACTIVATION
+
+    if arguments[0] in SUPPORTED_ACTIVATIONS:
+
+        activation = arguments.pop(0)
+
+    try:
+
+        computation = perceptron_demo(
+            arguments,
+            activation,
+        )
+
+    except ValueError as error:
+
+        return Response(
+            message=f"Neuron error: {error}",
+
+            intent="perceptron",
+
+            success=False,
+        )
+
+    return Response(
+        message=(
+            "ARTIFICIAL NEURON RESULT\n"
+
+            f"Inputs: {computation.inputs}\n"
+
+            f"Weights: {computation.weights}\n"
+
+            f"Bias: {computation.bias}\n"
+
+            "Weighted sum: "
+            f"{format_neural_number(computation.weighted_sum)}\n"
+
+            f"Activation: {computation.activation.title()}\n"
+
+            "Output: "
+            f"{format_neural_number(computation.output)}\n"
+
+            "Type 'explain' for the full calculation."
+        ),
+
+        intent="perceptron",
+
+        explanation=computation.explanation,
+
+        metadata={
+            "inputs": computation.inputs,
+
+            "weights": computation.weights,
+
+            "bias": computation.bias,
+
+            "contributions": computation.contributions,
+
+            "weighted_sum": computation.weighted_sum,
+
+            "activation": computation.activation,
+
+            "output": computation.output,
+        },
+    )
+
+
+def handle_logic_gate(
+    result: IntentResult,
+    session: Session,
+) -> Response:
+    """Execute a logic gate demonstration."""
+
+    command = result.normalized_input
+
+    if command in ("logic", "logic gates"):
+
+        return Response(
+            message=(
+                "LOGIC GATE LABORATORY\n"
+                "Available gates:\n"
+                "  AND, OR, NOT, NAND, NOR, XOR\n\n"
+                "Examples:\n"
+                "  logic and 1 0\n"
+                "  logic not 1\n"
+                "  logic xor 1 0"
+            ),
+
+            intent="logic_gate",
+
+            metadata={
+                "status": "awaiting_gate",
+            },
+        )
+
+    match = re.fullmatch(
+        r"logic(?: gate)?\s+(\w+)(?:\s+(.*))?",
+        command,
+    )
+
+    if match is None:
+
+        return Response(
+            message="Invalid logic gate command.",
+
+            intent="logic_gate",
+
+            success=False,
+        )
+
+    gate = match.group(1)
+
+    arguments = (match.group(2) or "").split()
+
+    try:
+
+        if not arguments:
+
+            raise ValueError(
+                "Provide binary inputs."
+            )
+
+        if any(
+            value not in ("0", "1")
+            for value in arguments
+        ):
+
+            raise ValueError(
+                "Logic inputs must be 0 or 1."
+            )
+
+        inputs = tuple(
+            int(value)
+            for value in arguments
+        )
+
+        if gate == "xor":
+
+            if len(inputs) != 2:
+
+                raise ValueError(
+                    "XOR requires two inputs."
+                )
+
+            computation = forward_xor(*inputs)
+
+        else:
+
+            computation = evaluate_logic_gate(
+                gate,
+                inputs,
+            )
+
+    except ValueError as error:
+
+        return Response(
+            message=f"Logic gate error: {error}",
+
+            intent="logic_gate",
+
+            success=False,
+        )
+
+    input_text = ", ".join(
+        str(value)
+        for value in inputs
+    )
+
+    return Response(
+        message=(
+            f"{gate.upper()}({input_text}) = "
+            f"{computation.output}\n"
+            "Type 'explain' to see the computation."
+        ),
+
+        intent="logic_gate",
+
+        explanation=computation.explanation,
+
+        metadata={
+            "gate": gate,
+
+            "inputs": inputs,
+
+            "output": computation.output,
+        },
+    )
+
+
+def handle_neural_network(
+    result: IntentResult,
+    session: Session,
+) -> Response:
+    """Execute a multilayer XOR forward pass."""
+
+    command = result.normalized_input
+
+    if command in (
+        "network",
+        "neural network",
+        "xor network",
+    ):
+
+        return Response(
+            message=(
+                "MULTILAYER NEURAL NETWORK\n"
+                "Enter two binary inputs.\n"
+                "Example: network 1 0"
+            ),
+
+            intent="neural_network",
+
+            metadata={
+                "status": "awaiting_inputs",
+            },
+        )
+
+    match = re.fullmatch(
+        r"(?:network|neural network|xor network)"
+        r"\s+([01])\s+([01])",
+        command,
+    )
+
+    if match is None:
+
+        return Response(
+            message=(
+                "Invalid network inputs. "
+                "Enter two binary values.\n"
+                "Example: network 1 0"
+            ),
+
+            intent="neural_network",
+
+            success=False,
+        )
+
+    first = int(match.group(1))
+
+    second = int(match.group(2))
+
+    computation = forward_xor(first, second)
+
+    return Response(
+        message=(
+            "MULTILAYER XOR NETWORK\n"
+
+            f"Input layer: {computation.inputs}\n"
+
+            "Hidden neuron OR: "
+            f"{computation.hidden_outputs[0]}\n"
+
+            "Hidden neuron NAND: "
+            f"{computation.hidden_outputs[1]}\n"
+
+            "Output neuron AND: "
+            f"{computation.output}\n"
+
+            f"Final XOR output: {computation.output}\n"
+
+            "Type 'explain' for the complete forward pass."
+        ),
+
+        intent="neural_network",
+
+        explanation=computation.explanation,
+
+        metadata={
+            "inputs": computation.inputs,
+
+            "hidden_outputs": computation.hidden_outputs,
+
+            "output": computation.output,
+
+            "architecture": (2, 2, 1),
+        },
+    )
+
 # Map implemented intents to their handler functions.
 HANDLERS = {
     "greeting": handle_greeting,
@@ -1012,6 +1349,14 @@ HANDLERS = {
     "decision_tree": handle_decision_tree,
 
     "ai_learning": handle_ai_learning,
+
+        # Phase 9 Deep Learning Laboratory
+
+    "perceptron": handle_perceptron,
+
+    "logic_gate": handle_logic_gate,
+
+    "neural_network": handle_neural_network,
 
     # System handlers
     "exit": handle_exit,

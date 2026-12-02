@@ -331,3 +331,64 @@ INTENTS.update({
     },
 
 })
+
+# Phase 9 Deep Learning Laboratory
+
+INTENTS.update({
+
+    "perceptron": {
+
+        "exact": (
+            "perceptron",
+            "neuron",
+            "dl demo",
+            "deep learning demo",
+        ),
+
+        "patterns": (
+            r"(show|run|start) (the )?perceptron( demo)?",
+
+            r"(show|run|start) (the )?neuron( demo)?",
+
+            r"(perceptron|neuron) .+",
+        ),
+
+        "keywords": (
+            "perceptron",
+            "neuron",
+        ),
+    },
+
+    "logic_gate": {
+
+        "exact": (
+            "logic",
+            "logic gates",
+        ),
+
+        "patterns": (
+            r"logic .+",
+            r"logic gate .+",
+        ),
+
+        "keywords": (),
+    },
+
+    "neural_network": {
+
+        "exact": (
+            "network",
+            "neural network",
+            "xor network",
+        ),
+
+        "patterns": (
+            r"network .+",
+            r"neural network .+",
+            r"xor network .+",
+        ),
+
+        "keywords": (),
+    },
+
+})

@@ -116,3 +116,64 @@ def explain_concept(concept: str) -> str:
         f"{normalized.title()}\n"
         f"{AI_CONCEPTS[normalized]}"
     )
+AI_CONCEPTS.update({
+
+    "deep learning": (
+        "Deep Learning uses neural networks with "
+        "multiple layers to learn representations. "
+        "NEXORA demonstrates foundational neural "
+        "computation using fixed weights without training."
+    ),
+
+    "perceptron": (
+        "A perceptron is a simple artificial neuron "
+        "that computes a weighted sum, adds a bias "
+        "and applies a step activation function "
+        "to produce a binary decision."
+    ),
+
+    "weights": (
+        "Weights determine the contribution of "
+        "each input to a neuron's weighted sum. "
+        "NEXORA uses manually defined weights."
+    ),
+
+    "bias": (
+        "Bias is an additional parameter added "
+        "to the weighted sum. It shifts the "
+        "neuron's decision boundary."
+    ),
+
+    "activation function": (
+        "An activation function transforms the "
+        "weighted sum into a neuron output. "
+        "NEXORA supports Step, Sigmoid and ReLU."
+    ),
+
+    "forward propagation": (
+        "Forward propagation passes inputs "
+        "through successive neural network layers "
+        "to calculate the final output."
+    ),
+
+    "backpropagation": (
+        "Backpropagation computes gradients of "
+        "a loss function with respect to model "
+        "parameters. It supports neural network "
+        "training but is not implemented in NEXORA."
+    ),
+
+    "hidden layer": (
+        "A hidden layer is an intermediate layer "
+        "between network inputs and outputs. "
+        "NEXORA's XOR network uses two hidden neurons."
+    ),
+
+    "linear separability": (
+        "A binary classification problem is "
+        "linearly separable when a linear boundary "
+        "can separate its classes. XOR is not "
+        "linearly separable."
+    ),
+
+})
