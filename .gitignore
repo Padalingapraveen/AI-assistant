@@ -1,0 +1,24 @@
+# Python virtual environments
+.venv/
+venv/
+
+# Python generated files
+__pycache__/
+*.pyc
+*.pyo
+
+# Testing artifacts
+.coverage
+.pytest_cache/
+htmlcov/
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Environment variables
+.env
+
+# Operating system files
+.DS_Store
+Thumbs.db
