@@ -261,5 +261,73 @@ INTENTS = {
 
         # Exit must never trigger from a loose keyword.
         "keywords": (),
+        
     },
 }
+
+# Phase 8 intelligence intents
+
+INTENTS.update({
+
+    "classification": {
+        "exact": (
+            "classify",
+            "sentiment",
+            "sentiment analysis",
+        ),
+
+        "patterns": (
+            r"classify .+",
+            r"sentiment .+",
+            r"analyze sentiment .+",
+        ),
+
+        "keywords": (),
+    },
+
+    "decision_tree": {
+        "exact": (
+            "decision tree",
+            "activity decision",
+        ),
+
+        "patterns": (
+            r"decision tree .+",
+            r"activity decision .+",
+        ),
+
+        "keywords": (),
+    },
+
+    "personalized_recommendation": {
+        "exact": (
+            "personalized recommendation",
+            "recommend for me",
+            "suggest based on my preferences",
+        ),
+
+        "patterns": (
+            r"recommend based on my preferences",
+            r"give me a personalized recommendation",
+        ),
+
+        "keywords": (),
+    },
+
+    "ai_learning": {
+        "exact": (
+            "ai concepts",
+            "ml concepts",
+            "ai lab",
+            "learn ai",
+            "learn ml",
+        ),
+
+        "patterns": (
+            r"learn .+",
+        ),
+
+        "keywords": (),
+    },
+
+})

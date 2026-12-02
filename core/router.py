@@ -41,6 +41,21 @@ from features.game import (
     evaluate_guess,
     cancel_game,
 )
+from features.recommendation import (
+    recommend_activity,
+    recommend_personalized,
+)
+
+from features.classifier import classify_text
+
+from features.decision_tree import (
+    evaluate_decision_tree,
+)
+
+from features.ai_concepts import (
+    list_ai_concepts,
+    explain_concept,
+)
 def handle_greeting(
     result: IntentResult,
     session: Session
@@ -156,6 +171,15 @@ def handle_help(
         "  session stats\n"
         "  clear context\n"
         "  yes / no    - Confirm or reject suggestions\n\n"
+        
+        "AI AND ML LABORATORY\n"
+        "  recommend - Time-aware activity\n"
+        "  personalized recommendation\n"
+        "  classify I love learning\n"
+        "  decision tree 6 8\n"
+        "  ai concepts - List learning topics\n"
+        "  learn machine learning\n"
+        "  learn explainable ai\n\n"
 
         "SYSTEM\n"
         "  explain     - Explain previous decision\n"
@@ -163,7 +187,7 @@ def handle_help(
         "  exit        - Close the assistant\n\n"
 
         "Features under development:\n"
-        "  recommend, perceptron"
+        "  perceptron"
     )
 
     return Response(
@@ -680,24 +704,322 @@ def handle_content(
             ),
         },
     )
+
+def handle_recommendation(
+    result: IntentResult,
+    session: Session,
+) -> Response:
+    """Generate a time-aware recommendation."""
+
+    recommendation = recommend_activity()
+
+    return Response(
+        message=(
+            f"{session.user_name}, "
+            f"{recommendation.activity}"
+        ),
+
+        intent="recommendation",
+
+        explanation=recommendation.explanation,
+
+        metadata={
+            "category": recommendation.category,
+            "activity": recommendation.activity,
+            "method": "time_based",
+        },
+    )
+
+
+def handle_personalized_recommendation(
+    result: IntentResult,
+    session: Session,
+) -> Response:
+    """Recommend using observed content preferences."""
+
+    recommendation = recommend_personalized(
+        session.content_usage
+    )
+
+    message = (
+        f"{session.user_name}, "
+        f"{recommendation.activity}"
+    )
+
+    if recommendation.suggested_command:
+
+        message += (
+            "\nTry: "
+            f"{recommendation.suggested_command}"
+        )
+
+    return Response(
+        message=message,
+
+        intent="personalized_recommendation",
+
+        explanation=recommendation.explanation,
+
+        metadata={
+            "category": recommendation.category,
+            "activity": recommendation.activity,
+            "suggested_command": (
+                recommendation.suggested_command
+            ),
+        },
+    )
+
+
+def handle_classification(
+    result: IntentResult,
+    session: Session,
+) -> Response:
+    """Execute weighted text classification."""
+
+    command = result.normalized_input
+
+    if command in (
+        "classify",
+        "sentiment",
+        "sentiment analysis",
+    ):
+
+        return Response(
+            message=(
+                "Enter a sentence to classify.\n"
+                "Example: classify I love learning"
+            ),
+
+            intent="classification",
+
+            metadata={
+                "status": "awaiting_text",
+            },
+        )
+
+    text = re.sub(
+        r"^(?:classify|analyze sentiment|sentiment)\s+",
+        "",
+        command,
+        count=1,
+    ).strip()
+
+    try:
+
+        classification = classify_text(text)
+
+    except ValueError as error:
+
+        return Response(
+            message=f"Classification error: {error}",
+
+            intent="classification",
+
+            success=False,
+        )
+
+    return Response(
+        message=(
+            f"Classification: "
+            f"{classification.label.upper()}\n"
+            f"Weighted score: "
+            f"{classification.score:+d}\n"
+            f"Positive features: "
+            f"{', '.join(classification.positive_features) or 'None'}\n"
+            f"Negative features: "
+            f"{', '.join(classification.negative_features) or 'None'}"
+        ),
+
+        intent="classification",
+
+        explanation=classification.explanation,
+
+        metadata={
+            "label": classification.label,
+            "score": classification.score,
+            "tokens": classification.tokens,
+            "feature_weights": (
+                classification.feature_weights
+            ),
+        },
+    )
+
+
+def handle_decision_tree(
+    result: IntentResult,
+    session: Session,
+) -> Response:
+    """Execute the educational decision tree."""
+
+    command = result.normalized_input
+
+    if command in (
+        "decision tree",
+        "activity decision",
+    ):
+
+        return Response(
+            message=(
+                "Enter your energy and workload "
+                "ratings between 1 and 10.\n"
+                "Example: decision tree 6 8"
+            ),
+
+            intent="decision_tree",
+
+            metadata={
+                "status": "awaiting_ratings",
+            },
+        )
+
+    match = re.fullmatch(
+        r"(?:decision tree|activity decision)"
+        r"\s+([+-]?\d+)\s+([+-]?\d+)",
+        command,
+    )
+
+    if match is None:
+
+        return Response(
+            message=(
+                "Invalid input. Use two integers "
+                "between 1 and 10.\n"
+                "Example: decision tree 6 8"
+            ),
+
+            intent="decision_tree",
+
+            success=False,
+        )
+
+    try:
+
+        energy = int(match.group(1))
+
+        workload = int(match.group(2))
+
+        decision = evaluate_decision_tree(
+            energy,
+            workload,
+        )
+
+    except ValueError as error:
+
+        return Response(
+            message=f"Decision tree error: {error}",
+
+            intent="decision_tree",
+
+            success=False,
+        )
+
+    return Response(
+        message=(
+            f"Recommended activity: "
+            f"{decision.activity}\n"
+            "Decision path:\n"
+            + "\n".join(decision.decision_path)
+        ),
+
+        intent="decision_tree",
+
+        explanation=decision.explanation,
+
+        metadata={
+            "activity": decision.activity,
+            "energy": decision.energy,
+            "workload": decision.workload,
+            "decision_path": decision.decision_path,
+        },
+    )
+
+
+def handle_ai_learning(
+    result: IntentResult,
+    session: Session,
+) -> Response:
+    """Display educational AI and ML concepts."""
+
+    command = result.normalized_input
+
+    if command in (
+        "ai concepts",
+        "ml concepts",
+        "ai lab",
+    ):
+
+        return Response(
+            message=list_ai_concepts(),
+
+            intent="ai_learning",
+        )
+
+    concept = re.sub(
+        r"^learn\s+",
+        "",
+        command,
+        count=1,
+    )
+
+    try:
+
+        explanation = explain_concept(concept)
+
+    except ValueError as error:
+
+        return Response(
+            message=str(error),
+
+            intent="ai_learning",
+
+            success=False,
+        )
+
+    return Response(
+        message=explanation,
+
+        intent="ai_learning",
+
+        explanation=(
+            f"Retrieved educational information "
+            f"for the concept '{concept}' "
+            "from the offline knowledge base."
+        ),
+    )
+
 # Map implemented intents to their handler functions.
 HANDLERS = {
     "greeting": handle_greeting,
     "date": handle_date,
     "time": handle_time,
     "calculator": handle_calculator,
+
     "quote": handle_content,
     "joke": handle_content,
     "fact": handle_content,
+
     "game": handle_game,
     "game_stats": handle_game_stats,
+
+    # Phase 8 intelligence features
+    "recommendation": handle_recommendation,
+
+    "personalized_recommendation":
+        handle_personalized_recommendation,
+
+    "classification": handle_classification,
+
+    "decision_tree": handle_decision_tree,
+
+    "ai_learning": handle_ai_learning,
+
+    # System handlers
     "exit": handle_exit,
     "explain": handle_explain,
     "help": handle_help,
     "unknown": handle_unknown,
     "ambiguous": handle_ambiguous,
 }
-
 
 def route_command(
     result: IntentResult,

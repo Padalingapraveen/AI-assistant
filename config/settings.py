@@ -1,7 +1,7 @@
 """Central configuration for NEXORA AI."""
 
 APP_NAME = "NEXORA AI"
-APP_VERSION = "0.5.0"
+APP_VERSION = "0.7.0"
 
 APP_DESCRIPTION = (
     "Explainable, Rule-Based Offline Virtual Assistant"
@@ -153,3 +153,18 @@ NEGATION_PATTERNS = (
     r"^(?:please\s+)?(?:do not|don't|dont|never)\s+.+",
     r"^(?:please\s+)?stop yourself from\s+.+",
 )
+# AI and ML demonstration settings
+
+MAX_CLASSIFICATION_LENGTH = 400
+
+POSITIVE_CLASSIFICATION_THRESHOLD = 1
+
+NEGATIVE_CLASSIFICATION_THRESHOLD = -1
+
+MIN_ACTIVITY_RATING = 1
+
+MAX_ACTIVITY_RATING = 10
+
+LOW_ENERGY_THRESHOLD = 4
+
+HIGH_WORKLOAD_THRESHOLD = 7
