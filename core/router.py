@@ -2,7 +2,7 @@
 
 from core.session import Session
 from core.response import Response
-from core.intent_engine import IntentResult
+from core.intent_engine import IntentResult, detect_intent
 import re
 
 from datetime import datetime
@@ -23,7 +23,24 @@ from features.calculator import (
     solve_expression,
     format_number,
 )
+from config.settings import (
+    DEFAULT_GAME_DIFFICULTY,
+    GAME_DIFFICULTIES,
+)
 
+from features.content import (
+    get_random_quote,
+    get_random_joke,
+    get_random_fact,
+    get_favorite_category,
+)
+
+from features.game import (
+    create_game,
+    parse_guess,
+    evaluate_guess,
+    cancel_game,
+)
 def handle_greeting(
     result: IntentResult,
     session: Session
@@ -51,9 +68,15 @@ def handle_greeting(
 
 def handle_exit(
     result: IntentResult,
-    session: Session
+    session: Session,
 ) -> Response:
-    """End the current session gracefully."""
+    """Safely terminate the current session."""
+
+    if session.has_active_game():
+
+        handle_game_cancel(session)
+
+    session.clear_pending_context()
 
     session.end_session()
 
@@ -91,33 +114,63 @@ def handle_explain(
 
 def handle_help(
     result: IntentResult,
-    session: Session
+    session: Session,
 ) -> Response:
-    """Display implemented and planned commands."""
+    """Display available assistant commands."""
 
     message = (
-        "Available commands:\n"
+        "Available commands:\n\n"
+
+        "CORE UTILITIES\n"
         "  hello       - Personalized greeting\n"
         "  date        - Current date\n"
         "  time        - Current time\n"
-        "  calculate   - Secure arithmetic\n"
-        "  explain     - Explain the previous decision\n"
-        "  help        - Display this menu\n"
-        "  exit        - Close the assistant\n\n"
+        "  calculate   - Secure arithmetic\n\n"
 
-        "Calculator examples:\n"
+        "CALCULATOR EXAMPLES\n"
         "  calculate 12 + 8\n"
         "  25 * 4\n"
         "  what is 50 divided by 2\n\n"
 
+        "ENTERTAINMENT\n"
+        "  quote       - Motivational quote\n"
+        "  joke        - Random joke\n"
+        "  fact        - Interesting fact\n\n"
+
+        "GAMES\n"
+        "  game        - Start guessing game\n"
+        "  play easy   - Easy difficulty\n"
+        "  play medium - Medium difficulty\n"
+        "  play hard   - Hard difficulty\n"
+        "  game stats  - Game performance\n"
+        "  cancel      - Cancel game or clarification\n"
+        "  restart     - Restart active game\n\n"
+
+        "CONTEXTUAL INTELLIGENCE\n"
+        "  multiply that by 2\n"
+        "  divide that by 5\n"
+        "  add 10 to that\n"
+        "  subtract 5 from that\n"
+        "  another one\n"
+        "  what is my name\n"
+        "  session stats\n"
+        "  clear context\n"
+        "  yes / no    - Confirm or reject suggestions\n\n"
+
+        "SYSTEM\n"
+        "  explain     - Explain previous decision\n"
+        "  help        - Display this menu\n"
+        "  exit        - Close the assistant\n\n"
+
         "Features under development:\n"
-        "  quote, joke, fact, game, recommend, perceptron"
+        "  recommend, perceptron"
     )
 
     return Response(
         message=message,
         intent="help",
     )
+
 
 def handle_unknown(
     result: IntentResult,
@@ -319,12 +372,325 @@ def handle_calculator(
             "result": calculation.result,
         },
     )
+def handle_game(
+    result: IntentResult,
+    session: Session,
+) -> Response:
+    """Start a new interactive guessing game."""
+
+    if session.has_active_game():
+
+        return Response(
+            message=(
+                "A game is already running. "
+                "Enter a guess or type 'cancel'."
+            ),
+            intent="game",
+            success=False,
+        )
+
+    difficulty = DEFAULT_GAME_DIFFICULTY
+
+    words = result.normalized_input.split()
+
+    for word in words:
+
+        if word in GAME_DIFFICULTIES:
+
+            difficulty = word
+
+            break
+
+    game = create_game(difficulty)
+
+    session.active_game = game
+
+    session.game_stats.games_played += 1
+
+    return Response(
+        message=(
+            f"Let's play, {session.user_name}!\n"
+            f"Difficulty: {game.difficulty.title()}\n"
+            f"Guess a number between "
+            f"{game.minimum} and {game.maximum}.\n"
+            f"You have {game.max_attempts} attempts.\n"
+            "Type 'cancel' to stop or 'restart' to restart."
+        ),
+        intent="game",
+        explanation=(
+            f"Initialized the {difficulty} game mode "
+            "using a randomly generated secret number."
+        ),
+        metadata={
+            "difficulty": difficulty,
+            "minimum": game.minimum,
+            "maximum": game.maximum,
+            "attempts_remaining": game.attempts_remaining,
+            "status": "active",
+        },
+    )
+def handle_game_guess(
+    command: str,
+    session: Session,
+) -> Response:
+    """Process a guess in the active game."""
+
+    game = session.active_game
+
+    if game is None or game.status != "active":
+
+        return Response(
+            message="No active game. Type 'game' to start.",
+            intent="game_guess",
+            success=False,
+        )
+
+    try:
+
+        guess = parse_guess(command)
+
+    except ValueError as error:
+
+        return Response(
+            message=(
+                f"{error} "
+                "Type 'cancel' to stop the game."
+            ),
+            intent="game_guess",
+            success=False,
+        )
+
+    previous_attempts = game.attempts_used
+
+    outcome = evaluate_guess(
+        game,
+        guess,
+    )
+
+    stats = session.game_stats
+
+    # Count only accepted guesses.
+    stats.total_guesses += (
+        game.attempts_used - previous_attempts
+    )
+
+    if outcome.status == "won":
+
+        stats.games_won += 1
+
+        if (
+            stats.best_attempts is None
+            or game.attempts_used < stats.best_attempts
+        ):
+
+            stats.best_attempts = game.attempts_used
+
+    elif outcome.status == "lost":
+
+        stats.games_lost += 1
+
+    return Response(
+        message=outcome.message,
+        intent="game_guess",
+        success=outcome.success,
+        explanation=(
+            "Evaluated the guess using range validation, "
+            "duplicate detection, comparison rules "
+            "and attempt management."
+        ),
+        metadata={
+            "status": outcome.status,
+            "attempts_remaining": outcome.attempts_remaining,
+        },
+    )
+def handle_game_cancel(
+    session: Session,
+) -> Response:
+    """Cancel the current game safely."""
+
+    game = session.active_game
+
+    if game is None or not cancel_game(game):
+
+        return Response(
+            message="There is no active game to cancel.",
+            intent="game_cancel",
+            success=False,
+        )
+
+    session.game_stats.games_cancelled += 1
+
+    return Response(
+        message=(
+            "Game cancelled. "
+            "Type 'game' whenever you want to play again."
+        ),
+        intent="game_cancel",
+        explanation="The user cancelled the active game.",
+    )
+
+
+def handle_game_restart(
+    session: Session,
+) -> Response:
+    """Restart the game using the same difficulty."""
+
+    if not session.has_active_game():
+
+        return Response(
+            message="No active game. Type 'game' to start.",
+            intent="game_restart",
+            success=False,
+        )
+
+    difficulty = session.active_game.difficulty
+
+    handle_game_cancel(session)
+
+    result = detect_intent(f"play {difficulty}")
+
+    response = handle_game(
+        result,
+        session,
+    )
+
+    response.intent = "game_restart"
+
+    response.message = (
+        f"Game restarted!\n{response.message}"
+    )
+
+    return response
+
+def handle_game_stats(
+    result: IntentResult,
+    session: Session,
+) -> Response:
+    """Display current session game statistics."""
+
+    stats = session.game_stats
+
+    best = (
+        str(stats.best_attempts)
+        if stats.best_attempts is not None
+        else "Not available"
+    )
+
+    message = (
+        f"{session.user_name}'s game statistics:\n"
+        f"Games played: {stats.games_played}\n"
+        f"Games won: {stats.games_won}\n"
+        f"Games lost: {stats.games_lost}\n"
+        f"Games cancelled: {stats.games_cancelled}\n"
+        f"Total valid guesses: {stats.total_guesses}\n"
+        f"Win rate: {stats.win_rate:.1f}%\n"
+        f"Best winning attempts: {best}"
+    )
+
+    return Response(
+        message=message,
+        intent="game_stats",
+        explanation=(
+            "Calculated game statistics from "
+            "temporary session memory. "
+            "Win rate excludes cancelled games."
+        ),
+        metadata={
+            "games_played": stats.games_played,
+            "games_won": stats.games_won,
+            "games_lost": stats.games_lost,
+            "games_cancelled": stats.games_cancelled,
+            "win_rate": stats.win_rate,
+        },
+    )
+CONTENT_HANDLERS = {
+    "quote": get_random_quote,
+    "joke": get_random_joke,
+    "fact": get_random_fact,
+}
+
+
+def handle_content(
+    result: IntentResult,
+    session: Session,
+) -> Response:
+    """Generate session-aware entertainment content."""
+
+    category = result.intent
+
+    generator = CONTENT_HANDLERS[category]
+
+    try:
+
+        content = generator(
+            session.content_bags,
+            session.last_content,
+        )
+
+    except ValueError as error:
+
+        return Response(
+            message=str(error),
+            intent=category,
+            success=False,
+        )
+
+    session.record_content_usage(category)
+    session.last_content_category = category
+    favorite = get_favorite_category(
+        session.content_usage
+    )
+
+    if favorite is not None:
+
+        session.set_preference(
+            "favorite_content",
+            favorite,
+        )
+
+    else:
+
+        session.preferences.pop(
+            "favorite_content",
+            None,
+        )
+
+    labels = {
+        "quote": "Motivation",
+        "joke": "Joke",
+        "fact": "Did you know",
+    }
+
+    return Response(
+        message=(
+            f"{labels[category]}: {content}"
+        ),
+        intent=category,
+        explanation=(
+            f"Selected content from the '{category}' "
+            "shuffle bag without repeating entries "
+            "within the current cycle."
+        ),
+        metadata={
+            "category": category,
+            "content": content,
+            "favorite_category": favorite,
+            "remaining_content": len(
+                session.content_bags[category]
+            ),
+        },
+    )
 # Map implemented intents to their handler functions.
 HANDLERS = {
     "greeting": handle_greeting,
     "date": handle_date,
     "time": handle_time,
     "calculator": handle_calculator,
+    "quote": handle_content,
+    "joke": handle_content,
+    "fact": handle_content,
+    "game": handle_game,
+    "game_stats": handle_game_stats,
     "exit": handle_exit,
     "explain": handle_explain,
     "help": handle_help,

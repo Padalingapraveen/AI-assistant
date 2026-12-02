@@ -130,13 +130,24 @@ class TestAssistant(unittest.TestCase):
         self.assertTrue(self.session.is_active)
 
     def test_typo_does_not_execute(self):
+
         response = process_command(
-            "exitt",
-            self.session,
+            "exitt", self.session
         )
 
         self.assertFalse(response.should_exit)
+
         self.assertTrue(self.session.is_active)
+
+        self.assertEqual(
+            self.session.pending_suggestion,
+            "exit",
+        )
+
+        self.assertEqual(
+            response.metadata["status"],
+            "awaiting_confirmation",
+        )
 
 if __name__ == "__main__":
     unittest.main()

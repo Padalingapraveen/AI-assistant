@@ -134,19 +134,32 @@ INTENTS = {
         "keywords": ("fact", "facts", "trivia"),
     },
 
-    "game": {
+        "game": {
         "exact": (
             "game",
             "play",
             "guessing game",
+            "play easy",
+            "play medium",
+            "play hard",
         ),
 
         "patterns": (
             r"(let's )?play (a |the )?(guessing )?game",
+
             r"start (the )?(number )?guessing game",
+
+            r"(play|start|game) "
+            r"(easy|medium|hard)( game)?",
+
+            r"(play|start) (a |the )?"
+            r"(easy|medium|hard) (guessing )?game",
         ),
 
-        "keywords": ("game", "guessing"),
+        "keywords": (
+            "game",
+            "guessing",
+        ),
     },
 
     "recommendation": {
@@ -202,7 +215,25 @@ INTENTS = {
 
         "keywords": ("explain",),
     },
+        "game_stats": {
+        "exact": (
+            "stats",
+            "game stats",
+            "game statistics",
+            "my score",
+        ),
 
+        "patterns": (
+            r"(show|tell|give) me (my )?game "
+            r"(stats|statistics)",
+
+            r"how many games have i won",
+
+            r"what is my win rate",
+        ),
+
+        "keywords": (),
+    },
     "help": {
         "exact": (
             "help",

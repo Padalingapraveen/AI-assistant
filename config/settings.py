@@ -1,7 +1,7 @@
 """Central configuration for NEXORA AI."""
 
 APP_NAME = "NEXORA AI"
-APP_VERSION = "0.4.0"
+APP_VERSION = "0.5.0"
 
 APP_DESCRIPTION = (
     "Explainable, Rule-Based Offline Virtual Assistant"
@@ -55,3 +55,101 @@ TIME_FORMAT_24 = "%H:%M:%S"
 MAX_EXPRESSION_LENGTH = 100
 MAX_OPERAND_ABSOLUTE_VALUE = 1_000_000_000_000
 RESULT_SIGNIFICANT_DIGITS = 12
+
+# Entertainment configuration
+CONTENT_CATEGORIES = ("quote", "joke", "fact")
+
+# Number guessing game difficulty levels
+GAME_DIFFICULTIES = {
+    "easy": {
+        "minimum": GAME_MIN_NUMBER,
+        "maximum": GAME_MAX_NUMBER,
+        "attempts": GAME_MAX_ATTEMPTS,
+    },
+
+    "medium": {
+        "minimum": 1,
+        "maximum": 50,
+        "attempts": 7,
+    },
+
+    "hard": {
+        "minimum": 1,
+        "maximum": 100,
+        "attempts": 8,
+    },
+}
+
+DEFAULT_GAME_DIFFICULTY = "easy"
+
+GAME_CANCEL_COMMANDS = (
+    "cancel",
+    "stop",
+    "stop game",
+    "cancel game",
+)
+
+GAME_RESTART_COMMANDS = (
+    "restart",
+    "restart game",
+)
+
+# Relative distance thresholds for proximity hints
+GAME_VERY_CLOSE_THRESHOLD = 0.10
+GAME_CLOSE_THRESHOLD = 0.25
+
+# Contextual intelligence configuration
+
+CONTEXT_MATCH_SCORE = 100
+
+CONFIRMATION_POSITIVE = (
+    "yes",
+    "y",
+    "yeah",
+    "sure",
+    "correct",
+    "confirm",
+    "okay",
+)
+
+CONFIRMATION_NEGATIVE = (
+    "no",
+    "n",
+    "nope",
+    "cancel",
+)
+
+CONTENT_FOLLOW_UP_COMMANDS = (
+    "another",
+    "another one",
+    "one more",
+    "give me another",
+    "tell me another",
+    "more please",
+)
+
+CONTEXT_RESET_COMMANDS = (
+    "clear context",
+    "reset context",
+    "forget previous context",
+)
+
+SESSION_STATS_COMMANDS = (
+    "session stats",
+    "session statistics",
+    "show session stats",
+    "show my activity",
+    "session analytics",
+)
+
+USER_NAME_COMMANDS = (
+    "what is my name",
+    "do you remember my name",
+    "tell me my name",
+    "who am i",
+)
+
+NEGATION_PATTERNS = (
+    r"^(?:please\s+)?(?:do not|don't|dont|never)\s+.+",
+    r"^(?:please\s+)?stop yourself from\s+.+",
+)
