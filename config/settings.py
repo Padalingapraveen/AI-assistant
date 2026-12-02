@@ -1,7 +1,7 @@
 """Central configuration for NEXORA AI."""
 
 APP_NAME = "NEXORA AI"
-APP_VERSION = "0.3.0"
+APP_VERSION = "0.4.0"
 
 APP_DESCRIPTION = (
     "Explainable, Rule-Based Offline Virtual Assistant"
@@ -39,3 +39,19 @@ FUZZY_MATCH_THRESHOLD = 0.72
 GAME_MIN_NUMBER = 1
 GAME_MAX_NUMBER = 20
 GAME_MAX_ATTEMPTS = 5
+
+# Greeting configuration
+MORNING_START_HOUR = 5
+AFTERNOON_START_HOUR = 12
+EVENING_START_HOUR = 17
+NIGHT_START_HOUR = 21
+
+# Date and time configuration
+DATE_FORMAT = "%A, %d %B %Y"
+TIME_FORMAT_12 = "%I:%M:%S %p"
+TIME_FORMAT_24 = "%H:%M:%S"
+
+# Calculator configuration
+MAX_EXPRESSION_LENGTH = 100
+MAX_OPERAND_ABSOLUTE_VALUE = 1_000_000_000_000
+RESULT_SIGNIFICANT_DIGITS = 12

@@ -55,18 +55,25 @@ INTENTS = {
         "keywords": ("date", "calendar"),
     },
 
-    "calculator": {
+        "calculator": {
         "exact": (
             "calculate",
             "calculator",
         ),
 
         "patterns": (
-            r"(calculate|compute|solve) .+",
-            r"[+-]?\d+(?:\.\d+)?\s*[+\-*/]"
-            r"\s*[+-]?\d+(?:\.\d+)?",
-            r"what is .+ "
-            r"(plus|minus|multiplied by|divided by) .+",
+            r"(calculate|calculator|compute|solve) .+",
+
+            r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)"
+            r"\s*[+\-*/]\s*"
+            r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)",
+
+            r"(what is )?.+ "
+            r"(plus|minus|times|multiplied by|divided by) .+",
+
+            r"what is [+-]?(?:\d+(?:\.\d*)?|\.\d+)"
+            r"\s*[+\-*/]\s*"
+            r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)",
         ),
 
         "keywords": (
@@ -76,7 +83,6 @@ INTENTS = {
             "arithmetic",
         ),
     },
-
     "quote": {
         "exact": (
             "quote",

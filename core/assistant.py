@@ -6,7 +6,7 @@ from core.session import Session
 from core.response import Response
 from core.intent_engine import detect_intent
 from core.router import route_command
-
+from features.greetings import build_welcome
 from utils.validators import (
     validate_name,
     validate_command,
@@ -45,8 +45,8 @@ def initialize_session() -> Session:
     session = Session(user_name=user_name)
 
     display_message(
-        f"Nice to meet you, {session.user_name}!"
-    )
+    build_welcome(session.user_name)
+)
 
     display_message(
         "Type 'help' to see available commands."
@@ -90,11 +90,14 @@ def process_command(
     # the user requests an explanation.
     if result.intent != "explain":
 
-        session.record_decision(
-            score=result.score,
-            method=result.method,
-            explanation=result.explanation,
-        )
+     session.record_decision(
+        score=result.score,
+        method=result.method,
+        explanation=(
+            response.explanation
+            or result.explanation
+        ),
+    )
 
     # Step 5: Return the structured response.
     return response

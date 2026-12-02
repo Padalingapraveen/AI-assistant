@@ -67,18 +67,17 @@ class TestRouter(unittest.TestCase):
 
     def test_pending_feature(self):
         response = route_command(
-            detect_intent("calculator"),
+            detect_intent("joke"),
             self.session,
         )
 
-        self.assertEqual(response.intent, "calculator")
+        self.assertEqual(response.intent, "joke")
         self.assertFalse(response.success)
 
         self.assertEqual(
             response.metadata["status"],
             "not_implemented"
-        )
-
+        )  
     def test_response_metadata(self):
         response = route_command(
             detect_intent("hello"),
