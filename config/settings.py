@@ -1,7 +1,7 @@
 """Central configuration for NEXORA AI."""
 
 APP_NAME = "NEXORA AI"
-APP_VERSION = "0.8.0"
+APP_VERSION = "0.9.0"
 
 APP_DESCRIPTION = (
     "Explainable, Rule-Based Offline Virtual Assistant"
@@ -186,3 +186,28 @@ MAX_NEURON_INPUTS = 3
 MAX_NEURAL_INPUT_VALUE = 1000
 
 NEURAL_OUTPUT_PRECISION = 6
+# System Integration settings
+
+APP_MODE = "Offline"
+
+APP_ENGINE = "Explainable Rule-Based Intelligence"
+
+APP_MIN_PYTHON_VERSION = (3, 10)
+
+APP_DEVELOPMENT_STAGE = "System Integration"
+
+SYSTEM_COMMANDS = (
+    "about",
+    "version",
+    "diagnostics",
+)
+
+HELP_CATEGORY_ORDER = (
+    "Core Utilities",
+    "Entertainment",
+    "Games",
+    "Contextual Intelligence",
+    "AI and ML Laboratory",
+    "Deep Learning Laboratory",
+    "System",
+)

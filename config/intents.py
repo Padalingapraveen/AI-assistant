@@ -392,3 +392,66 @@ INTENTS.update({
     },
 
 })
+# Phase 10 System Integration
+
+INTENTS.update({
+
+    "about": {
+
+        "exact": (
+            "about",
+            "about nexora",
+            "system info",
+        ),
+
+        "patterns": (
+            r"about nexora ai",
+            r"tell me about yourself",
+        ),
+
+        "keywords": (),
+    },
+
+    "version": {
+
+        "exact": (
+            "version",
+            "app version",
+        ),
+
+        "patterns": (
+            r"what is your version",
+            r"show (the )?(app )?version",
+        ),
+
+        "keywords": (),
+    },
+
+    "diagnostics": {
+
+        "exact": (
+            "diagnostics",
+            "system check",
+            "health check",
+        ),
+
+        "patterns": (
+            r"run (system )?diagnostics",
+            r"check system health",
+        ),
+
+        "keywords": (),
+    },
+
+})
+
+
+# Extend help without removing existing rules.
+
+INTENTS["help"]["patterns"] = (
+
+    *INTENTS["help"]["patterns"],
+
+    r"help .+",
+
+)

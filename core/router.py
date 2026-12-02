@@ -69,6 +69,18 @@ from features.ai_concepts import (
     list_ai_concepts,
     explain_concept,
 )
+from features.help_system import build_help_menu
+
+from features.system_info import (
+    get_system_info,
+    build_about_message,
+    build_version_message,
+)
+
+from core.diagnostics import (
+    run_diagnostics,
+    build_diagnostics_message,
+)
 def handle_greeting(
     result: IntentResult,
     session: Session
@@ -141,6 +153,7 @@ def handle_explain(
 
 
 def handle_help(
+        
     result: IntentResult,
     session: Session,
 ) -> Response:
@@ -205,7 +218,12 @@ def handle_help(
         "  logic not 1\n"
         "  logic xor 1 0\n"
         "  network 1 0 - Multilayer network\n\n"
-
+                
+        "\nSYSTEM INFORMATION\n"
+        "  about - Application information\n"
+        "  version - Application version\n"
+        "  diagnostics - System configuration check\n"
+        "  help <topic> - Search command documentation\n"
         "SYSTEM\n"
         "  explain     - Explain previous decision\n"
         "  help        - Display this menu\n"
@@ -213,7 +231,21 @@ def handle_help(
 
        
     )
+    command = result.normalized_input
 
+    if command.startswith("help "):
+
+        query = command[5:].strip()
+
+        return Response(
+            message=build_help_menu(query),
+
+            intent="help",
+
+            metadata={
+                "query": query,
+            },
+        )
     return Response(
         message=message,
         intent="help",
@@ -1324,6 +1356,96 @@ def handle_neural_network(
         },
     )
 
+def handle_about(
+    result: IntentResult,
+    session: Session,
+) -> Response:
+
+    return Response(
+        message=build_about_message(),
+
+        intent="about",
+
+        explanation=(
+            "Retrieved application configuration "
+            "and non-sensitive runtime information."
+        ),
+
+        metadata=get_system_info(),
+    )
+
+
+def handle_version(
+    result: IntentResult,
+    session: Session,
+) -> Response:
+
+    info = get_system_info()
+
+    return Response(
+        message=build_version_message(),
+
+        intent="version",
+
+        explanation=(
+            "Retrieved the configured "
+            "application version."
+        ),
+
+        metadata={
+            "version": info["version"],
+        },
+    )
+
+
+def handle_diagnostics(
+    result: IntentResult,
+    session: Session,
+) -> Response:
+
+    checks = run_diagnostics(HANDLERS)
+
+    passed = sum(
+        check.passed
+        for check in checks
+    )
+
+    healthy = (
+        bool(checks)
+        and passed == len(checks)
+    )
+
+    return Response(
+        message=build_diagnostics_message(checks),
+
+        intent="diagnostics",
+
+        success=healthy,
+
+        explanation=(
+            "Executed read-only configuration "
+            "and neural computation checks."
+        ),
+
+        metadata={
+
+            "healthy": healthy,
+
+            "passed_checks": passed,
+
+            "total_checks": len(checks),
+
+            "checks": [
+                {
+                    "name": check.name,
+                    "passed": check.passed,
+                    "details": check.details,
+                }
+                for check in checks
+            ],
+        },
+    )
+
 # Map implemented intents to their handler functions.
 HANDLERS = {
     "greeting": handle_greeting,
@@ -1357,7 +1479,11 @@ HANDLERS = {
     "logic_gate": handle_logic_gate,
 
     "neural_network": handle_neural_network,
+         "about": handle_about,
 
+    "version": handle_version,
+
+    "diagnostics": handle_diagnostics,
     # System handlers
     "exit": handle_exit,
     "explain": handle_explain,

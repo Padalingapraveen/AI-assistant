@@ -116,6 +116,9 @@ def process_game_context(
         "explain",
         "game_stats",
         "game",
+        "about",
+        "version",
+        "diagnostics",
     }
 
     if result.intent in allowed_intents:

@@ -4,6 +4,7 @@ from config.settings import (
     APP_NAME,
     APP_VERSION,
     APP_DESCRIPTION,
+    APP_MODE,
     BANNER_WIDTH,
 )
 
@@ -11,15 +12,38 @@ from core.response import Response
 
 
 def display_banner() -> None:
-    """Display the application startup banner."""
+    """Display the NEXORA application banner."""
 
-    print("=" * BANNER_WIDTH)
-    print(APP_NAME.center(BANNER_WIDTH))
-    print(APP_DESCRIPTION.center(BANNER_WIDTH))
-    print(f"Version: {APP_VERSION}".center(BANNER_WIDTH))
-    print("=" * BANNER_WIDTH)
+    separator = "=" * BANNER_WIDTH
 
+    print()
 
+    print(separator)
+
+    print(
+        "N E X O R A".center(BANNER_WIDTH)
+    )
+
+    print(
+        "ARTIFICIAL INTELLIGENCE".center(
+            BANNER_WIDTH
+        )
+    )
+
+    print()
+
+    print(
+        APP_DESCRIPTION.center(BANNER_WIDTH)
+    )
+
+    print(
+        f"Version {APP_VERSION} | {APP_MODE} Mode"
+        .center(BANNER_WIDTH)
+    )
+
+    print(separator)
+
+    print()
 def display_message(message: str) -> None:
     """Display a formatted assistant message."""
 
