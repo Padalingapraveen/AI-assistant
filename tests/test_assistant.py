@@ -68,6 +68,75 @@ class TestAssistant(unittest.TestCase):
             self.session.command_count, 1
         )
 
+    def test_hybrid_pattern_recognition(self):
+        response = process_command(
+            "What time is it?",
+            self.session,
+        )
+
+        self.assertEqual(response.intent, "time")
+
+        self.assertEqual(
+            response.metadata["matching_method"],
+            "pattern"
+        )
+
+    def test_decision_memory(self):
+        process_command(
+            "time",
+            self.session,
+        )
+
+        self.assertEqual(
+            self.session.last_intent_score,
+            100
+        )
+
+        self.assertEqual(
+            self.session.last_matching_method,
+            "exact"
+        )
+
+    def test_explain_previous_decision(self):
+        process_command("time", self.session)
+
+        response = process_command(
+            "explain",
+            self.session,
+        )
+
+        self.assertIn("time", response.message)
+        self.assertIn("100", response.message)
+
+    def test_explanation_preserved(self):
+        process_command("time", self.session)
+
+        previous = self.session.last_explanation
+
+        process_command("explain", self.session)
+
+        self.assertEqual(
+            self.session.last_explanation,
+            previous
+        )
+
+    def test_ambiguous_command(self):
+        response = process_command(
+            "date and time",
+            self.session,
+        )
+
+        self.assertEqual(response.intent, "ambiguous")
+        self.assertTrue(self.session.is_active)
+
+    def test_typo_does_not_execute(self):
+        response = process_command(
+            "exitt",
+            self.session,
+        )
+
+        self.assertFalse(response.should_exit)
+        self.assertTrue(self.session.is_active)
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,10 +1,11 @@
 """Coordinate the NEXORA AI application lifecycle."""
 
-from config.settings import APP_NAME, EXIT_COMMANDS
+from config.settings import APP_NAME
 
 from core.session import Session
 from core.response import Response
-from core.normalizer import normalize_text
+from core.intent_engine import detect_intent
+from core.router import route_command
 
 from utils.validators import (
     validate_name,
@@ -47,10 +48,8 @@ def initialize_session() -> Session:
         f"Nice to meet you, {session.user_name}!"
     )
 
-    display_message("The system is ready.")
-
     display_message(
-        "Type 'exit' to close the assistant."
+        "Type 'help' to see available commands."
     )
 
     return session
@@ -60,60 +59,45 @@ def process_command(
     command: str,
     session: Session
 ) -> Response:
-    """Validate, normalize and process a command."""
+    """Validate, recognize, route and record commands."""
 
+    # Step 1: Validate user input.
     try:
+
         command = validate_command(command)
 
     except ValueError as error:
+
         return Response(
             message=str(error),
             intent="invalid",
             success=False,
         )
 
-    normalized = normalize_text(command)
+    # Step 2: Detect the user's intention.
+    result = detect_intent(command)
 
-    # Handle exit commands
-    if normalized in EXIT_COMMANDS:
+    # Step 3: Execute the appropriate handler.
+    response = route_command(result, session)
 
-        session.record_command(normalized, "exit")
-
-        session.end_session()
-
-        return Response(
-            message=(
-                f"Goodbye, {session.user_name}! "
-                "Have a great day."
-            ),
-            intent="exit",
-            should_exit=True,
-        )
-
-    # Temporary greeting recognition
-    if normalized in ("hello", "hi", "hey"):
-
-        session.record_command(normalized, "greeting")
-
-        return Response(
-            message=(
-                f"Hello, {session.user_name}! "
-                "How can I assist you?"
-            ),
-            intent="greeting",
-        )
-
-    # Temporary fallback until the intent engine is built
-    session.record_command(normalized, "unknown")
-
-    return Response(
-        message=(
-            "I'm not sure I understood that. "
-            "More commands will be available soon."
-        ),
-        intent="unknown",
-        success=False,
+    # Step 4: Record the command in session memory.
+    session.record_command(
+        result.normalized_input,
+        result.intent,
     )
+
+    # Preserve the previous explanation when
+    # the user requests an explanation.
+    if result.intent != "explain":
+
+        session.record_decision(
+            score=result.score,
+            method=result.method,
+            explanation=result.explanation,
+        )
+
+    # Step 5: Return the structured response.
+    return response
 
 
 def run_assistant() -> None:
@@ -125,7 +109,10 @@ def run_assistant() -> None:
 
         command = read_input("\nYou: ")
 
-        response = process_command(command, session)
+        response = process_command(
+            command,
+            session,
+        )
 
         display_response(response)
 

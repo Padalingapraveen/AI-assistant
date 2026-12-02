@@ -22,6 +22,12 @@ class Session:
     previous_command: str = ""
     previous_intent: str = ""
 
+    last_explanation: str = ""
+
+    last_intent_score: int = 0
+
+    last_matching_method: str = ""
+
     last_calculation_result: float | None = None
 
     pending_intent: str | None = None
@@ -91,6 +97,19 @@ class Session:
             datetime.now() - self.started_at
         ).total_seconds()
 
+
+    def record_decision(
+        self,
+        score: int,
+        method: str,
+        explanation: str
+    ) -> None:
+        """Store the most recent recognition decision."""
+
+        self.last_intent_score = score
+        self.last_matching_method = method
+        self.last_explanation = explanation
+        
     def end_session(self) -> None:
         """Mark the current session as inactive."""
 

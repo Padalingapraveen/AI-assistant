@@ -1,0 +1,228 @@
+"""Centralized rule definitions for intent recognition."""
+
+from config.settings import EXIT_COMMANDS
+
+
+INTENTS = {
+
+    "greeting": {
+        "exact": (
+            "hello",
+            "hi",
+            "hey",
+            "good morning",
+            "good evening",
+            "good afternoon",
+        ),
+
+        "patterns": (
+            r"(hello|hi|hey)( nexora( ai)?)?",
+            r"good (morning|afternoon|evening)",
+        ),
+
+        "keywords": (),
+    },
+
+    "time": {
+        "exact": (
+            "time",
+            "current time",
+            "show time",
+        ),
+
+        "patterns": (
+            r"what time is it",
+            r"what is the (current )?time",
+            r"(tell|show|give) me the (current )?time",
+        ),
+
+        "keywords": ("time", "clock"),
+    },
+
+    "date": {
+        "exact": (
+            "date",
+            "today",
+            "current date",
+        ),
+
+        "patterns": (
+            r"what is (the |today's )?(current )?date",
+            r"(tell|show|give) me the (current )?date",
+            r"what day is it",
+        ),
+
+        "keywords": ("date", "calendar"),
+    },
+
+    "calculator": {
+        "exact": (
+            "calculate",
+            "calculator",
+        ),
+
+        "patterns": (
+            r"(calculate|compute|solve) .+",
+            r"[+-]?\d+(?:\.\d+)?\s*[+\-*/]"
+            r"\s*[+-]?\d+(?:\.\d+)?",
+            r"what is .+ "
+            r"(plus|minus|multiplied by|divided by) .+",
+        ),
+
+        "keywords": (
+            "calculate",
+            "calculator",
+            "compute",
+            "arithmetic",
+        ),
+    },
+
+    "quote": {
+        "exact": (
+            "quote",
+            "motivation",
+            "motivate me",
+        ),
+
+        "patterns": (
+            r"(tell|give|show) me (a )?(motivational )?quote",
+            r"i need (some )?motivation",
+            r"inspire me",
+        ),
+
+        "keywords": (
+            "quote",
+            "motivation",
+            "motivational",
+            "inspire",
+        ),
+    },
+
+    "joke": {
+        "exact": (
+            "joke",
+            "tell me a joke",
+        ),
+
+        "patterns": (
+            r"tell me (a |another )?joke",
+            r"make me laugh",
+            r"say something funny",
+        ),
+
+        "keywords": ("joke", "funny", "laugh"),
+    },
+
+    "fact": {
+        "exact": (
+            "fact",
+            "random fact",
+        ),
+
+        "patterns": (
+            r"(tell|give|show) me (a )?(random )?fact",
+            r"teach me something interesting",
+            r"tell me something interesting",
+        ),
+
+        "keywords": ("fact", "facts", "trivia"),
+    },
+
+    "game": {
+        "exact": (
+            "game",
+            "play",
+            "guessing game",
+        ),
+
+        "patterns": (
+            r"(let's )?play (a |the )?(guessing )?game",
+            r"start (the )?(number )?guessing game",
+        ),
+
+        "keywords": ("game", "guessing"),
+    },
+
+    "recommendation": {
+        "exact": (
+            "recommend",
+            "recommendation",
+            "suggest activity",
+        ),
+
+        "patterns": (
+            r"what should i do( now)?",
+            r"recommend (me )?an activity",
+            r"suggest (me )?an activity",
+        ),
+
+        "keywords": (
+            "recommend",
+            "recommendation",
+            "activity",
+        ),
+    },
+
+    "perceptron": {
+        "exact": (
+            "perceptron",
+            "neuron",
+            "dl demo",
+        ),
+
+        "patterns": (
+            r"(show|run|start) (the )?perceptron( demo)?",
+            r"(show|run|start) (the )?neuron( demo)?",
+            r"deep learning demo",
+        ),
+
+        "keywords": (
+            "perceptron",
+            "neuron",
+        ),
+    },
+
+    "explain": {
+        "exact": (
+            "explain",
+            "why",
+            "explain decision",
+        ),
+
+        "patterns": (
+            r"explain (your |the )?(last )?decision",
+            r"why did you (choose|select) that",
+        ),
+
+        "keywords": ("explain",),
+    },
+
+    "help": {
+        "exact": (
+            "help",
+            "commands",
+            "menu",
+        ),
+
+        "patterns": (
+            r"what can you do",
+            r"(show|list) (me )?(all )?(the )?commands",
+            r"how (can|do) i use (you|this)",
+        ),
+
+        "keywords": ("help", "commands"),
+    },
+
+    "exit": {
+        "exact": EXIT_COMMANDS,
+
+        "patterns": (
+            r"(please )?(exit|quit)( nexora( ai)?)?",
+            r"goodbye",
+            r"see you later",
+        ),
+
+        # Exit must never trigger from a loose keyword.
+        "keywords": (),
+    },
+}
