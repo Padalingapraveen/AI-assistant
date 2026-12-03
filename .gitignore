@@ -1,24 +1,42 @@
-# Python virtual environments
+
+# Virtual environments
 .venv/
 venv/
+env/
 
 # Python generated files
 __pycache__/
 *.pyc
 *.pyo
+*.pyd
 
-# Testing artifacts
-.coverage
+# Testing and coverage
 .pytest_cache/
+.coverage
 htmlcov/
 
-# IDE configuration
+# IDE settings
 .vscode/
 .idea/
 
-# Environment variables
+# Environment and sensitive files
 .env
+.env.*
+*.pem
+*.key
 
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Temporary files
+*.log
+*.tmp
+
+# Internal documentation
+docs/REQUIREMENTS.md
+docs/USER_GUIDE.md
+docs/DEMO_SCRIPT.md
+docs/PROJECT_REPORT.md
+docs/PERFORMANCE.md
+CHANGELOG.md
