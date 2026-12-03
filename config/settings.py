@@ -1,8 +1,9 @@
 """Central configuration for NEXORA AI."""
 
 APP_NAME = "NEXORA AI"
-APP_VERSION = "0.10.0"
+APP_VERSION = "1.0.0"
 
+APP_DEVELOPMENT_STAGE = "Stable Release"
 APP_DESCRIPTION = (
     "Explainable, Rule-Based Offline Virtual Assistant"
 )
