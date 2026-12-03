@@ -1,7 +1,7 @@
 """Central configuration for NEXORA AI."""
 
 APP_NAME = "NEXORA AI"
-APP_VERSION = "0.9.0"
+APP_VERSION = "0.10.0"
 
 APP_DESCRIPTION = (
     "Explainable, Rule-Based Offline Virtual Assistant"
@@ -211,3 +211,12 @@ HELP_CATEGORY_ORDER = (
     "Deep Learning Laboratory",
     "System",
 )
+# Quality assurance configuration
+
+FUZZ_TEST_SEED = 42
+
+FUZZ_TEST_ITERATIONS = 500
+
+BENCHMARK_ITERATIONS = 1000
+
+PERFORMANCE_TARGET_MS = 100
